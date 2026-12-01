@@ -7,7 +7,7 @@ const RULES: [RegExp, string][] = [
   [/lease|leasing/i, "የኪራይ/ሊዝ ጨረታ"],
   [/laborator(y|ies)|reagents?|lab\s*equipment/i, "የላብራቶሪ ዕቃዎችና ሪኤጀንቶች ግዥ"],
   [/chemicals?/i, "የኬሚካል ግዥ"],
-  [/construction\s*materials?|cement|reinforcement\s*bar|rebar|aggregate|sand/i, "የኮንስትራክሽን ዕቃዎች ግዥ"],
+  [/construction\s*materials?|cement|reinforcement\s*bar|rebar|aggregate|\bsand\b/i, "የኮንስትራክሽን ዕቃዎች ግዥ"],
   [/construction|building|road\s*work|water\s*supply|maintenance\s*work|renovation/i, "የኮንስትራክሽን ሥራ"],
   [/medical|pharmaceutical|drugs?|medicines?/i, "የሕክምና ዕቃዎች ግዥ"],
   [/audit/i, "የሂሳብ ኦዲት አገልግሎት ጨረታ"],

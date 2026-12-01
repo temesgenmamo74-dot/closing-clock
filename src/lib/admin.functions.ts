@@ -50,7 +50,7 @@ export const runCollectorNow = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const { runCollector } = await import("@/lib/collector.server");
-    return runCollector(20);
+    return runCollector(2);
   });
 
 export const adminCreateUser = createServerFn({ method: "POST" })

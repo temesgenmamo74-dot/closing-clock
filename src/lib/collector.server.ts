@@ -3,8 +3,9 @@ import { createHash } from 'node:crypto';
 import { getBerhanLinks, parseBerhanBank, getDetailLinks, parseGetChereta, parsePPS, parseTelegram, type ParsedTender } from '@/lib/tender-parser';
 import { notifySubscribers } from '@/lib/telegram.server';
 import { isCommercialBank } from '@/lib/tender-rules';
+import { universityLinks, parseUniversityNotice } from '@/lib/university-parser';
 
-const SUPPORTED_HOSTS = ['getchereta.com','www.getchereta.com','t.me','pps.gov.et','berhanbanksc.com'];
+const SUPPORTED_HOSTS = ['getchereta.com','www.getchereta.com','t.me','pps.gov.et','berhanbanksc.com','www.dmu.edu.et'];
 
 async function fetchPage(url: string): Promise<string> {
   const parsed = new URL(url);
@@ -44,7 +45,14 @@ export async function runCollector(maxSources = 20) {
       try {
         const html = await fetchPage(source.url);
         let items: ParsedTender[] = [];
-        if (new URL(source.url).hostname === 'pps.gov.et') {
+         if (new URL(source.url).hostname === 'www.dmu.edu.et') {
+           const links = universityLinks(html, source.url).slice(0, 10);
+           for (const link of links) {
+             const item = parseUniversityNotice(await fetchPage(link), link);
+             if (item) items.push(item);
+           }
+           if (!items.length) sourceError = 'በቀጥታ ተነቧል፤ ቢያንስ 3 ቀን የቀረውና ግልጽ የመዝጊያ ቀን ያለው ጨረታ አልተገኘም።';
+         } else if (new URL(source.url).hostname === 'pps.gov.et') {
           items = parsePPS(html, source.url);
           if (!items.length) throw new Error('ክፍት ጨረታ ከግልጽ መዝጊያ ቀን ጋር አልተገኘም።');
         } else if (new URL(source.url).hostname === 'berhanbanksc.com') {

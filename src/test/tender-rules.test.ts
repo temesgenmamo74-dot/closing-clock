@@ -1,7 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { classifyTender, daysRemaining, formatEthiopianDate, PRIORITY_CATEGORIES, subscriptionStatus } from "@/lib/tender-rules";
+import { classifyTender, daysRemaining, formatEthiopianDate, PRIORITY_CATEGORIES, subscriptionStatus, STATIONERY_CATEGORY, tenderCategories, isAmharaTender, isCommercialBank, tenderPriority } from "@/lib/tender-rules";
 
 describe("Tender requirements", () => {
+  it("classifies stationery separately from general procurement", () => {
+    expect(classifyTender('Stationery paper and toner')).toBe(STATIONERY_CATEGORY);
+    expect(classifyTender('የፅህፈት መሳሪያ')).toBe(STATIONERY_CATEGORY);
+  });
+  it("keeps stationery discoverable in mixed university lots", () => {
+    expect(tenderCategories('ኮንስትራክሽን', 'Laboratory reagents, stationery and construction materials')).toEqual(['ኬሚካል እና ላብራቶሪ ዕቃዎች', STATIONERY_CATEGORY]);
+  });
+  it("identifies Amhara evidence without labeling every university as Amhara", () => {
+    expect(isAmharaTender({ title: 'Lab supplies', organization: 'University of Gondar' })).toBe(true);
+    expect(isAmharaTender({ title: 'Supplies', source_name: 'GetChereta · አማራ ክልል' })).toBe(true);
+    expect(isAmharaTender({ title: 'Supplies', source_url: 'https://getchereta.com/tender/list?regionId=4' })).toBe(true);
+    expect(isAmharaTender({ title: 'Lab supplies', organization: 'Addis Ababa University' })).toBe(false);
+  });
+  it("excludes commercial bank promotion but retains blood bank notices", () => {
+    expect(isCommercialBank({ title: 'Chemicals', organization: 'Berhan Bank S.C.' })).toBe(true);
+    expect(isCommercialBank({ title: 'Reagents', organization: 'Regional Blood Bank Services' })).toBe(false);
+  });
+  it("ranks Amhara university supplies above unrelated construction", () => {
+    expect(tenderPriority({ title: 'Stationery and laboratory equipment', organization: 'Bahir Dar University' })).toBe(7);
+    expect(tenderPriority({ title: 'Construction work', organization: 'Private company' })).toBe(0);
+  });
   it("bundles water kits with chemicals and laboratory equipment", () => {
     expect(classifyTender("Water testing kits and reagents")).toBe("ኬሚካል እና ላብራቶሪ ዕቃዎች");
     expect(PRIORITY_CATEGORIES).toHaveLength(5);

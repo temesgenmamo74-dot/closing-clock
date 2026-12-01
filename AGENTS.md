@@ -19,4 +19,6 @@
 - Source parsers accept only explicit, consistent Gregorian deadlines, preserve original announcement text and attribution, and skip expired or ambiguous dates. Why: invented dates and contact details can cause financial harm.
 - All user-facing dates and countdowns share Ethiopian-calendar formatting and Addis Ababa calendar-day rules; subscription badges derive from existing timestamps. Why: presentation must not change stored deadlines or payment access.
 - Tender product membership, geographic evidence and ranking are shared client-safe rules; region and category filters combine and multi-lot notices may match multiple categories. Why: priority supplies must not disappear behind a single stored category.
+- Direct university readers use an explicit host allowlist and labelled Gregorian closing dates, never post timestamps or relative dates. Why: public notices without verified deadlines must not become misleading bids.
+- Scheduled and manual collector invocations process two sources per request, rotating by last-run time. Why: bounded batches prevent all-source requests from timing out.
 
