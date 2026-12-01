@@ -7,7 +7,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "@/components/brand";
-import { PRIORITY_CATEGORIES, daysRemaining, formatEthiopianDate, tenderCategory } from "@/lib/tender-rules";
+import { PRIORITY_CATEGORIES, STATIONERY_CATEGORY, daysRemaining, formatEthiopianDate, tenderCategory, tenderCategories, isAmharaTender, isCommercialBank, tenderPriority } from "@/lib/tender-rules";
+import { amharicTitle } from "@/lib/title-translate";
 
 function ShareButtons({ text }: { text: string }) {
   const enc = encodeURIComponent(text);
@@ -40,7 +41,7 @@ type Tender = {
   email: string | null; source_url: string | null; source_name: string | null; created_at: string;
 };
 
-const FILTERS = ["ክፍት", "ሁሉም", "የተቀመጡ", ...PRIORITY_CATEGORIES, "ሕክምና", "ኤሌክትሪክ", "ካርጎ", "አይቲ", "ቢሮ እቃ", "ሌላ"];
+const FILTERS = ["ክፍት", "ሁሉም", "የተቀመጡ", PRIORITY_CATEGORIES[0], STATIONERY_CATEGORY, ...PRIORITY_CATEGORIES.slice(1), "ሕክምና", "ኤሌክትሪክ", "ካርጎ", "አይቲ", "ቢሮ እቃ", "ሌላ"];
 const daysLeft = daysRemaining;
 const fmt = formatEthiopianDate;
 
@@ -73,6 +74,7 @@ function TendersPage() {
   const me = useMe();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("ክፍት");
+  const [amharaOnly, setAmharaOnly] = useState(false);
   const [detail, setDetail] = useState<Tender | null>(null);
 
   const tenders = useQuery({
@@ -98,14 +100,15 @@ function TendersPage() {
   });
 
   const list = useMemo(() => {
-    let l = tenders.data ?? [];
+    let l = (tenders.data ?? []).filter(t => !isCommercialBank(t));
+    if (amharaOnly) l = l.filter(isAmharaTender);
     if (filter === "ክፍት") l = l.filter((t) => { const left = daysLeft(t.deadline); return left !== null && left >= 0; });
     else if (filter === "የተቀመጡ") l = l.filter((t) => saved.data?.has(t.id));
-    else if (filter !== "ሁሉም") l = l.filter((t) => tenderCategory(t.category, `${t.title} ${t.summary ?? ""}`) === filter);
+    else if (filter !== "ሁሉም") l = l.filter((t) => tenderCategories(t.category, `${t.title} ${t.summary ?? ""}`).includes(filter));
     const q = query.trim().toLowerCase();
     if (q) l = l.filter((t) => [t.title, t.organization, t.summary, t.category].some((v) => v?.toLowerCase().includes(q)));
-    return l;
-  }, [tenders.data, saved.data, filter, query]);
+    return [...l].sort((a, b) => tenderPriority(b) - tenderPriority(a) || b.created_at.localeCompare(a.created_at));
+  }, [tenders.data, saved.data, filter, query, amharaOnly]);
 
   async function toggleSave(id: string) {
     const userId = me.data?.id;
@@ -166,7 +169,11 @@ function TendersPage() {
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ጨረታ ፈልግ…"
                 className="h-12 w-full rounded-2xl border bg-card pl-11 pr-4 text-sm shadow-card outline-none focus:border-primary focus:ring-2 focus:ring-ring/30" />
             </div>
-            <div className="mt-4 flex flex-wrap gap-2" aria-label="የጨረታ ዘርፎች">
+            <div className="mt-4 flex gap-2" aria-label="የጨረታ ክልል">
+              <Button size="sm" variant={!amharaOnly ? "default" : "secondary"} aria-pressed={!amharaOnly} onClick={() => setAmharaOnly(false)}>ሁሉም ክልሎች</Button>
+              <Button size="sm" variant={amharaOnly ? "default" : "secondary"} aria-pressed={amharaOnly} onClick={() => setAmharaOnly(true)}><MapPin className="h-4 w-4" />አማራ ክልል</Button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2" aria-label="የጨረታ ዘርፎች">
               {FILTERS.map((c) => (
                 <Button key={c} onClick={() => setFilter(c)} aria-pressed={filter === c} variant={filter === c ? "default" : "secondary"}
                   className="h-auto max-w-full whitespace-normal rounded-lg px-3 py-2 text-left text-xs leading-5">
@@ -202,7 +209,7 @@ function TendersPage() {
                             <Star className={`h-4 w-4 ${saved.data?.has(t.id) ? "fill-warning text-warning-foreground" : ""}`} />
                           </Button>
                         </div>
-                        <h3 className="mt-2 line-clamp-2 font-display font-semibold">{t.title}</h3>
+                        <h3 className="mt-2 line-clamp-2 font-display font-semibold">{amharicTitle(t.title)}</h3>
                         <p className="mt-0.5 truncate text-xs text-muted-foreground">{t.organization}</p>
                         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                           <CalendarDays className="h-3.5 w-3.5" /> የሚዘጋው:- {fmt(t.deadline)}
@@ -224,11 +231,20 @@ function TendersPage() {
               <span className="rounded-lg bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{tenderCategory(detail.category, detail.title)}</span>
               <Button variant="ghost" size="icon" onClick={() => setDetail(null)} aria-label="ዝጋ"><X className="h-4 w-4" /></Button>
             </div>
-            <h2 className="mt-3 font-display text-xl font-bold leading-snug">{detail.title}</h2>
+            <h2 className="mt-3 font-display text-xl font-bold leading-snug">{amharicTitle(detail.title)}</h2>
             {detail.summary && (
               <div className="mt-4 rounded-2xl bg-primary/5 p-4">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-primary"><Sparkles className="h-3.5 w-3.5" /> ማጠቃለያ</p>
-                <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-7">{detail.summary}</p>
+                <div className="mt-1.5 space-y-2 text-sm leading-7">
+                  <p>የግዥ ዓይነት፦ {tenderCategories(detail.category, detail.title).join(" / ")}</p>
+                  {detail.organization && <p>አውጪ ተቋም፦ {detail.organization}</p>}
+                  <p>መዝጊያ ቀን፦ {fmt(detail.deadline)}</p>
+                  {detail.address && <p>ማስታወቂያው የጠቀሰው አድራሻ፦ {detail.address}</p>}
+                </div>
+                <details className="mt-3 border-t pt-3">
+                  <summary className="cursor-pointer text-sm font-semibold">የምንጩ ሙሉ ማስታወቂያ</summary>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7">{detail.summary.split("ዋናው ማስታወቂያ (ከምንጩ እንደወጣ)፦").at(-1)}</p>
+                </details>
               </div>
             )}
             <div className="mt-5 space-y-4 border-t pt-5 text-sm">

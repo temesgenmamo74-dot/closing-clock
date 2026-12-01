@@ -18,4 +18,5 @@
 - Collection uses Worker-compatible HTML parsing without paid AI or scraping gateways; fetch only supported public publisher hosts and reject redirects. Why: collection must not stop when AI credits run out or reach internal networks.
 - Source parsers accept only explicit, consistent Gregorian deadlines, preserve original announcement text and attribution, and skip expired or ambiguous dates. Why: invented dates and contact details can cause financial harm.
 - All user-facing dates and countdowns share Ethiopian-calendar formatting and Addis Ababa calendar-day rules; subscription badges derive from existing timestamps. Why: presentation must not change stored deadlines or payment access.
+- Tender product membership, geographic evidence and ranking are shared client-safe rules; region and category filters combine and multi-lot notices may match multiple categories. Why: priority supplies must not disappear behind a single stored category.
 

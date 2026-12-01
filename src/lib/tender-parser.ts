@@ -1,6 +1,6 @@
 import { parseHTML } from "linkedom";
 import { amharicTitle } from "@/lib/title-translate";
-import { classifyTender, daysRemaining } from "@/lib/tender-rules";
+import { classifyTender, daysRemaining, formatEthiopianDate, tenderCategories } from "@/lib/tender-rules";
 
 export type ParsedTender = { title: string; organization: string | null; category: string; summary: string; posted_date: string | null; deadline: string; address: string | null; phone: string | null; email: string | null; link: string; reference: string | null };
 export const MIN_DAYS_LEFT = 3;
@@ -49,7 +49,8 @@ export function parseGetChereta(html: string, link: string, now = Date.now()): P
   const fields = new Map<string,string>();
   for (const row of Array.from(content.querySelectorAll("tr"))) {
     const cells = row.querySelectorAll("td");
-    if (cells.length >= 2) fields.set(clean(cells[0]!.textContent).replace(/:$/, "").toLowerCase(), clean(cells[1]!.textContent));
+    const label = cells[0], value = cells[1];
+    if (label && value) fields.set(clean(label.textContent).replace(/:$/, "").toLowerCase(), clean(value.textContent));
   }
   for (const li of Array.from(document.querySelectorAll(".widget_getintuch li"))) {
     const label = clean(li.querySelector("strong")?.textContent);
@@ -98,7 +99,9 @@ function amountNear(text: string, keyword: RegExp): string | null {
 export function amharicSummary(title: string, organization: string | null, deadline: string, original: string, extra: { phone?: string | null; address?: string | null } = {}): string {
   const lines = [`ጨረታ፦ ${title}`];
   if (organization) lines.push(`አውጪ ተቋም፦ ${organization}`);
-  lines.push(`መዝጊያ ቀን፦ ${deadline} (እንደ ምንጩ)`);
+  lines.push(`መዝጊያ ቀን፦ ${formatEthiopianDate(deadline)}`);
+  const groups = tenderCategories(null, title);
+  lines.push(`የግዥ ዓይነት፦ ${groups.join(" / ")}`);
   const doc = amountNear(original, /document|bid document|ሰነድ/);
   if (doc) lines.push(`የሰነድ መግዣ ዋጋ፦ ${doc}`);
   const cpo = amountNear(original, /bid security|bid bond|CPO|ማስከበሪያ/);
@@ -153,7 +156,8 @@ export function parseBerhanBank(html: string, link: string, now = Date.now()): P
   if (!content || !title || !/bid|tender|ጨረታ/i.test(`${title} ${text}`)) return null;
   const dates = [...new Set([...text.matchAll(/on or before[^.]{0,80}?((?:\d{1,2}\s+[A-Za-z]{3,9}\.?,?\s+20\d{2})|(?:[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+20\d{2}))/gi)].map(m => parseDate(m[1] ?? "")).filter((d): d is string => !!d))];
   if (dates.length !== 1) return null;
-  const deadline = dates[0]!;
+   const deadline = dates[0];
+   if (!deadline) return null;
   if (tooSoon(deadline, now)) return null;
   const organization = "Berhan Bank S.C.";
   const reference = text.match(/Reference No\.?\s*:?\s*([A-Za-z0-9/._-]{4,60})/i)?.[1] ?? null;

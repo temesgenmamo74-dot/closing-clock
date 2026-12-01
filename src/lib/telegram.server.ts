@@ -1,4 +1,5 @@
 // Server-only: Telegram notifications via the connector gateway.
+import { formatEthiopianDate, isCommercialBank, tenderPriority } from '@/lib/tender-rules';
 const GATEWAY = "https://connector-gateway.lovable.dev/telegram";
 
 function tgKeys() {
@@ -31,9 +32,9 @@ export type TenderBrief = { title: string; organization: string | null; deadline
 const APP_URL = "https://closing-clock.lovable.app/tenders";
 
 export function buildDailySummary(tenders: TenderBrief[]): string {
-  const lines = tenders.slice(0, 8).map((t) => {
+  const lines = tenders.filter(t => !isCommercialBank(t)).sort((a,b) => tenderPriority(b) - tenderPriority(a)).slice(0, 8).map((t) => {
     const org = t.organization ? ` — ${t.organization}` : "";
-    const dl = t.deadline ? `\n  የሚዘጋው: ${t.deadline}` : "";
+    const dl = t.deadline ? `\n  የሚዘጋው: ${formatEthiopianDate(t.deadline)}` : "";
     return `• <b>${escapeHtml(t.title)}</b>${escapeHtml(org)}${dl}`;
   });
   return (
@@ -48,6 +49,7 @@ function escapeHtml(s: string) {
 
 /** Sends the daily summary of fresh tenders to every bot subscriber. */
 export async function notifySubscribers(tenders: TenderBrief[]): Promise<number> {
+  tenders = tenders.filter(t => !isCommercialBank(t));
   if (!tenders.length) return 0;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: subs, error } = await supabaseAdmin.from("bot_subscribers").select("chat_id");

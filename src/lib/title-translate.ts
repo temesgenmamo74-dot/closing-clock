@@ -28,7 +28,8 @@ const RULES: [RegExp, string][] = [
 
 export function amharicTitle(title: string): string {
   if (/[\u1200-\u137F]/.test(title)) return title;
-  for (const [re, label] of RULES) if (re.test(title)) return label;
+  const labels = RULES.filter(([re]) => re.test(title)).map(([, label]) => label);
+  if (labels.length) return [...new Set(labels)].join("፣ ");
   // No specific match: keep the original wording rather than a vague label.
   return title;
 }

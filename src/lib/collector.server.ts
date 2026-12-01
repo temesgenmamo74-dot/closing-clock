@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { getBerhanLinks, parseBerhanBank, getDetailLinks, parseGetChereta, parsePPS, parseTelegram, type ParsedTender } from '@/lib/tender-parser';
 import { notifySubscribers } from '@/lib/telegram.server';
+import { isCommercialBank } from '@/lib/tender-rules';
 
 const SUPPORTED_HOSTS = ['getchereta.com','www.getchereta.com','t.me','pps.gov.et','berhanbanksc.com'];
 
@@ -35,7 +36,7 @@ export async function runCollector(maxSources = 20) {
     const isSupported = (u: string) => { try { return SUPPORTED_HOSTS.includes(new URL(u).hostname); } catch { return false; } };
     const unsupported = (allSources ?? []).filter(s => !isSupported(s.url));
     if (unsupported.length) await supabaseAdmin.from('sources').update({ last_run_at: new Date().toISOString(), last_error: 'ይህ ምንጭ ለቀጥታ ንባብ ገና አልተዘጋጀም።' }).in('id', unsupported.map(s => s.id));
-    const sources = (allSources ?? []).filter(s => isSupported(s.url)).slice(0, maxSources);
+     const sources = (allSources ?? []).filter(s => isSupported(s.url) && new URL(s.url).hostname !== 'berhanbanksc.com').slice(0, maxSources);
     // Sources run one at a time: the runtime allows only 6 open requests per invocation,
     // and the schedule calls this route repeatedly so every source gets its turn.
     for (const source of sources) await (async () => {
@@ -78,6 +79,7 @@ export async function runCollector(maxSources = 20) {
         }
         const unique = new Map<string,ParsedTender>();
         for(const t of items) {
+           if (isCommercialBank(t)) continue;
           const identity = `${t.organization ?? ''}|${t.reference ?? t.title}|${t.deadline}`.toLowerCase().replace(/\s+/g,' ').trim();
           unique.set(createHash('sha256').update(identity).digest('hex'),t);
         }

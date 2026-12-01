@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Add combinable Amhara and stationery filters with source-backed Amharic key facts
+- [ ] Expand verified university, college, health and agriculture coverage without commercial-bank promotion
+- [ ] Extend automated collection beyond the morning window
+- [ ] Verify real tender filtering, detail readback, collection and schedule configuration
+
 - [ ] Credit-free automated collection with verified dates and source run diagnostics
 - [ ] Five priority category filters and Ethiopian-calendar dates
 - [ ] Uploaded Eliphaz logo and favicon
