@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Connect and test EPSS, PPS, Gondar/DMU and World Bank official readers; deactivate unsupported source entries without deleting them
+
 - [ ] Add combinable Amhara and stationery filters with source-backed Amharic key facts
 - [ ] Expand verified university, college, health and agriculture coverage without commercial-bank promotion
 - [ ] Extend automated collection beyond the morning window
@@ -21,5 +23,5 @@
 - [ ] Verify a real collected payment saves and reads back — waiting for owner's first actual payment; no fabricated payment was recorded
 - [x] Add four verified direct sources: Federal Public Procurement Service, Ethiopian Digital Foundations Project, Berhan Bank, ADCS
 - [x] Add source editing and verify source creation/edit/readback with the owner's authenticated account
-- [ ] Verify new tender collection from added sources — live admin run stopped with AI 402 Not enough credits; owner must replenish Lovable credits
+- [x] Verify new tender collection from added sources — EPSS and World Bank added 10 notices in a live collector run, with authenticated UI readback
 - [ ] Add a readable official online newspaper tender feed — Reporter tender page serves an anti-bot challenge and Ethiopian Press Agency bid page fails; no unverified newspaper feed was added

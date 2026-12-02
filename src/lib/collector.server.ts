@@ -4,14 +4,15 @@ import { getBerhanLinks, parseBerhanBank, getDetailLinks, parseGetChereta, parse
 import { notifySubscribers } from '@/lib/telegram.server';
 import { isCommercialBank } from '@/lib/tender-rules';
 import { universityLinks, parseUniversityNotice } from '@/lib/university-parser';
+import { epssLinks, parseEPSS, parseWorldBank } from '@/lib/public-source-parser';
 
-const SUPPORTED_HOSTS = ['getchereta.com','www.getchereta.com','t.me','pps.gov.et','berhanbanksc.com','www.dmu.edu.et'];
+const SUPPORTED_HOSTS = ['getchereta.com','www.getchereta.com','t.me','pps.gov.et','www.dmu.edu.et','uog.edu.et','epss.gov.et','search.worldbank.org'];
 
 async function fetchPage(url: string): Promise<string> {
   const parsed = new URL(url);
   if (parsed.protocol !== 'https:' || !SUPPORTED_HOSTS.includes(parsed.hostname)) throw new Error('ይህ ምንጭ ለቀጥታ ንባብ ገና አልተዘጋጀም።');
   // Workers reject redirect:'error'; use 'manual' and refuse any redirect response.
-  const response = await fetch(url, { signal: AbortSignal.timeout(20000), redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 EliphazTenderReader', Accept: 'text/html', 'Accept-Language':'en,am;q=0.9' } });
+  const response = await fetch(url, { signal: AbortSignal.timeout(20000), redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36', Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', 'Accept-Language':'en,am;q=0.9' } });
   if (response.status >= 300 && response.status < 400) throw new Error('ምንጩ ወደ ሌላ አድራሻ አዛውሯል፤ ደህንነት ሲባል አልተከተልነውም።');
   if (!response.ok) throw new Error(`የምንጩ ገጽ አልተከፈተም [${response.status}]`);
   const html = await response.text();
@@ -19,7 +20,7 @@ async function fetchPage(url: string): Promise<string> {
   return html;
 }
 
-export async function runCollector(maxSources = 20) {
+export async function runCollector(maxSources = 2) {
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { data: run, error: runError } = await supabaseAdmin.from('collector_runs').insert({}).select('id').single();
   if (runError) throw runError;
@@ -45,8 +46,17 @@ export async function runCollector(maxSources = 20) {
       try {
         const html = await fetchPage(source.url);
         let items: ParsedTender[] = [];
-         if (new URL(source.url).hostname === 'www.dmu.edu.et') {
-           const links = universityLinks(html, source.url).slice(0, 10);
+         if (new URL(source.url).hostname === 'search.worldbank.org') {
+           items = parseWorldBank(JSON.parse(html));
+           if (!items.length) sourceError = 'ተነቧል፤ የተረጋገጠ ክፍት የኢትዮጵያ ጨረታ አልተገኘም።';
+         } else if (new URL(source.url).hostname === 'epss.gov.et') {
+           for (const link of epssLinks(html).slice(0, 5)) {
+             const item = parseEPSS(await fetchPage(link), link);
+             if (item) items.push(item);
+           }
+           if (!items.length) sourceError = 'ተነቧል፤ ክፍትነቱና መዝጊያው የተረጋገጠ ጨረታ አልተገኘም።';
+         } else if (['www.dmu.edu.et','uog.edu.et'].includes(new URL(source.url).hostname)) {
+           const links = universityLinks(html, source.url).slice(0, 5);
            for (const link of links) {
              const item = parseUniversityNotice(await fetchPage(link), link);
              if (item) items.push(item);
