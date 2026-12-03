@@ -11,4 +11,14 @@ describe("Admin payment and phone rules", () => {
   it("preserves the owner's phone as a valid login number", () => {
     expect(userEditSchema.parse({ id, name: "Temesgen", phone: "+251911992906" }).phone).toBe("0911992906");
   });
+  it("allows profile-only edits with an omitted or empty password", () => {
+    const profile = { id, name: "Test", phone: "0911992906" };
+    expect(userEditSchema.parse(profile).password).toBeUndefined();
+    expect(userEditSchema.parse({ ...profile, password: "" }).password).toBe("");
+  });
+  it("rejects a five-character password and accepts six characters unchanged", () => {
+    const profile = { id, name: "Test", phone: "0911992906" };
+    expect(userEditSchema.safeParse({ ...profile, password: "abc12" }).success).toBe(false);
+    expect(userEditSchema.parse({ ...profile, password: " ab12 " }).password).toBe(" ab12 ");
+  });
 });

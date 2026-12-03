@@ -43,7 +43,12 @@ export const adminUpdateUser = createServerFn({ method: "POST" })
       await supabaseAdmin.auth.admin.updateUserById(data.id, { email: phoneToEmail(old.phone), email_confirm: true, user_metadata: { phone: old.phone, full_name: old.full_name } });
       throw new Error("ለውጡ አልተቀመጠም፤ እንደገና ይሞክሩ።");
     }
-    return { ok: true };
+    // Change the password last: it cannot be restored if a profile write fails.
+    if (data.password) {
+      const { error: passwordError } = await supabaseAdmin.auth.admin.updateUserById(data.id, { password: data.password });
+      if (passwordError) throw new Error("ስምና ስልክ ተቀምጠዋል፤ የይለፍ ቃሉ ግን አልተቀየረም። ቢያንስ 6 ፊደል ያለው ጠንካራ የይለፍ ቃል በማስገባት እንደገና ይሞክሩ።");
+    }
+    return { ok: true, passwordChanged: Boolean(data.password) };
   });
 export const runCollectorNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

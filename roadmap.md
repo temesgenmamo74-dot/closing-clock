@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add admin password resets for existing customers; verified fresh login and blank-password preservation using a temporary test account
+
 - [x] Connect and test EPSS, PPS, Gondar/DMU and World Bank official readers; deactivate unsupported source entries without deleting them
 
 - [ ] Add combinable Amhara and stationery filters with source-backed Amharic key facts
