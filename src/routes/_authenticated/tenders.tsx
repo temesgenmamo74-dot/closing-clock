@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "@/components/brand";
+import { ChangePassword } from "@/components/change-password";
 import { PRIORITY_CATEGORIES, STATIONERY_CATEGORY, daysRemaining, formatEthiopianDate, tenderCategory, tenderCategories, isAmharaTender, isCommercialBank, tenderPriority } from "@/lib/tender-rules";
 import { amharicTitle } from "@/lib/title-translate";
 
@@ -138,6 +139,7 @@ function TendersPage() {
               {m.profile?.full_name || m.profile?.phone}
               {!m.isAdmin && !m.paid && m.access && ` · ነፃ ሙከራ ${m.trialDays} ቀን ቀርቷል`}
             </p>
+            <ChangePassword className="mt-3" />
           </div>
           <div className="flex gap-1">
             {m.isAdmin && (

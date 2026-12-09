@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { paymentSchema, userEditSchema } from "@/lib/admin-rules";
+import { paymentDeleteSchema, paymentSchema, userDeleteSchema, userEditSchema } from "@/lib/admin-rules";
 import { phoneToEmail } from "@/lib/phone";
 import { sourceSchema, sourceEditSchema } from "@/lib/source-rules";
 
@@ -22,6 +22,32 @@ export const adminRecordPayment = createServerFn({ method: "POST" })
       _amount: data.amount, _note: data.note,
     });
     if (error) throw new Error("ክፍያው አልተመዘገበም፤ እንደገና ይሞክሩ።");
+    return { ok: true };
+  });
+
+export const adminDeletePayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => paymentDeleteSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    // One database call removes the record and, when asked, the access it gave.
+    const { data: removed, error } = await context.supabase.rpc("delete_admin_payment", { _id: data.id, _reduce_access: data.reduceAccess });
+    if (error) throw new Error("ክፍያው አልተሰረዘም፤ እንደገና ይሞክሩ።");
+    return { ok: true, removed: removed === true };
+  });
+
+export const adminDeleteUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => userDeleteSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    if (data.id === context.userId) throw new Error("የራስዎን አካውንት መሰረዝ አይችሉም።");
+    const { data: targetIsAdmin } = await context.supabase.rpc("has_role", { _user_id: data.id, _role: "admin" });
+    if (targetIsAdmin) throw new Error("የአስተዳዳሪ አካውንት መሰረዝ አይቻልም።");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.id);
+    if (error) throw new Error("ተጠቃሚው አልተሰረዘም፤ እንደገና ይሞክሩ።");
+    await supabaseAdmin.from("saved_tenders").delete().eq("user_id", data.id);
     return { ok: true };
   });
 

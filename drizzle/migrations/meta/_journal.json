@@ -36,6 +36,13 @@
       "when": 1792296429509,
       "tag": "0004_payment_service_test_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796797996207,
+      "tag": "0005_delete_admin_payment",
+      "breakpoints": true
     }
   ]
 }

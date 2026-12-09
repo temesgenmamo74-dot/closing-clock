@@ -8,6 +8,8 @@ export const paymentSchema = z.object({
   amount: z.number().finite().positive().max(10000000),
   note: z.string().trim().max(1000),
 });
+export const paymentDeleteSchema = z.object({ id: z.string().uuid(), reduceAccess: z.boolean() });
+export const userDeleteSchema = z.object({ id: z.string().uuid() });
 export const userEditSchema = z.object({
   id: z.string().uuid(), name: z.string().trim().min(1).max(100),
   password: z.union([z.literal(""), z.string().min(6, "የይለፍ ቃል ቢያንስ 6 ፊደል ይሁን።")]).optional(),

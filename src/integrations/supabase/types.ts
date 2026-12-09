@@ -20,6 +20,7 @@ export type Database = {
           owner_phone: string
           price_text: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           owner_phone?: string
@@ -38,6 +39,7 @@ export type Database = {
           first_name: string | null
           subscribed_at: string
         }
+        ComputedFields: never
         Insert: {
           chat_id: number
           first_name?: string | null
@@ -58,6 +60,7 @@ export type Database = {
           id: string
           started_at: string
         }
+        ComputedFields: never
         Insert: {
           added?: number
           error?: string | null
@@ -84,6 +87,7 @@ export type Database = {
           recorded_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           days?: number
@@ -113,6 +117,7 @@ export type Database = {
           phone: string
           trial_ends_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -136,6 +141,7 @@ export type Database = {
           tender_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           tender_id: string
           user_id: string
@@ -165,6 +171,7 @@ export type Database = {
           name: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -204,6 +211,7 @@ export type Database = {
           summary: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           category?: string | null
@@ -244,6 +252,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -261,6 +270,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      delete_admin_payment: {
+        Args: { _id: string; _reduce_access?: boolean }
+        Returns: boolean
+      }
       has_access: { Args: { _uid: string }; Returns: boolean }
       has_role: {
         Args: {
