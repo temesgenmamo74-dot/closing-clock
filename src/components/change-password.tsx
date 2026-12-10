@@ -9,7 +9,7 @@ const field = "h-10 w-full min-w-0 rounded-lg border bg-background px-3 text-sm 
 const empty = { current: "", next: "", confirm: "" };
 
 /** Lets the signed-in person (customer or admin) change their own password. */
-export function ChangePassword({ className = "" }: { className?: string }) {
+export function ChangePassword({ className = "", label = "የይለፍ ቃል ቀይር", hint = "" }: { className?: string; label?: string; hint?: string }) {
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false);
   const [form, setForm] = useState(empty), [error, setError] = useState(""), [done, setDone] = useState(false);
 
@@ -33,12 +33,12 @@ export function ChangePassword({ className = "" }: { className?: string }) {
 
   return <>
     <Button type="button" variant="outline" size="sm" className={className} onClick={() => { setForm(empty); setError(""); setDone(false); setOpen(true); }}>
-      <KeyRound />የይለፍ ቃል ቀይር
+      <KeyRound />{label}
     </Button>
     <Dialog open={open} onOpenChange={o => { if (!o && !busy) setOpen(false); }}>
       <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg">
-        <DialogTitle>የይለፍ ቃል ቀይር</DialogTitle>
-        <DialogDescription>የራስዎን የመግቢያ የይለፍ ቃል ይቀይሩ።</DialogDescription>
+        <DialogTitle>{label}</DialogTitle>
+        <DialogDescription>የራስዎን የመግቢያ የይለፍ ቃል ይቀይሩ።{hint && ` ${hint}`}</DialogDescription>
         {done ? <div className="space-y-4">
           <p role="status" className="rounded-lg border bg-muted p-3 text-sm">የይለፍ ቃልዎ ተቀይሯል። ከዚህ በኋላ በአዲሱ ይግቡ።</p>
           <Button type="button" onClick={() => setOpen(false)}>ዝጋ</Button>
