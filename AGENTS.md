@@ -23,4 +23,5 @@
 - Direct university readers use an explicit host allowlist and labelled Gregorian closing dates, never post timestamps or relative dates. Why: public notices without verified deadlines must not become misleading bids.
 - Scheduled and manual collector invocations process two sources per request, rotating by last-run time. Why: bounded batches prevent all-source requests from timing out.
 - Official-source adapters live in client-safe parser modules with explicit host, country, open-status and deadline checks; collectors only fetch allowlisted URLs. Why: reachable pages and search matches are not evidence of an eligible tender.
+- Home-screen installation uses the existing manifest and icons plus a shared browser-event-aware install control; do not add an app-shell service worker without an offline request. Why: installability must not cache stale authenticated pages or disrupt previews.
 

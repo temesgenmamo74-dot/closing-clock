@@ -4,6 +4,7 @@ import { Phone, Lock, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { normalizePhone, phoneToEmail } from "@/lib/phone";
 import { Brand } from "@/components/brand";
+import { InstallApp } from "@/components/install-app";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -91,6 +92,7 @@ function AuthPage() {
         >
           {mode === "up" ? "አካውንት አለዎት? ይግቡ" : "አዲስ ነዎት? ይመዝገቡ"}
         </button>
+        <InstallApp className="mt-4 w-full" />
       </form>
     </div>
   );

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, Globe, Send, Sparkles } from "lucide-react";
 import { Brand } from "@/components/brand";
+import { InstallApp } from "@/components/install-app";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,6 +40,7 @@ function Landing() {
       <Link to="/tenders" className="mt-8 flex h-14 items-center justify-center rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-fab">
         የ7 ቀን ነፃ ሙከራ ጀምር
       </Link>
+      <InstallApp className="mt-3 h-12 w-full" />
     </main>
   );
 }

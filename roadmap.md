@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add home-screen installation controls with Android/iPhone fallback guidance; keep internet-required behavior and existing manifest/icons
+
 - [x] Add admin password resets for existing customers; verified fresh login and blank-password preservation using a temporary test account
 
 - [x] Connect and test EPSS, PPS, Gondar/DMU and World Bank official readers; deactivate unsupported source entries without deleting them

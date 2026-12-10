@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "@/components/brand";
 import { ChangePassword } from "@/components/change-password";
+import { InstallApp } from "@/components/install-app";
 import { PRIORITY_CATEGORIES, STATIONERY_CATEGORY, daysRemaining, formatEthiopianDate, tenderCategory, tenderCategories, isAmharaTender, isCommercialBank, tenderPriority } from "@/lib/tender-rules";
 import { amharicTitle } from "@/lib/title-translate";
 
@@ -152,6 +153,7 @@ function TendersPage() {
             </Button>
           </div>
         </header>
+        <InstallApp className="mt-4" />
 
         {!m.access ? (
           <div className="mt-8 rounded-3xl border bg-card p-7 text-center shadow-card">
